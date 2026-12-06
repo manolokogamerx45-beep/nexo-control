@@ -2,6 +2,7 @@
 // se lee el estado embebido, se activan los botones y se actualiza la antigüedad de los datos.
 import { toast } from './app.js';
 import { api, isDemo, demo, getSession } from './api.js';
+import { prefs } from './prefs.js';
 
 function ago(iso) {
   const min = Math.round((Date.now() - Date.parse(iso)) / 60000);
@@ -10,7 +11,7 @@ function ago(iso) {
 
 async function demoState(sku) {
   await import('./ficha-render.js');
-  const { data } = await demo(), inv = data.inventario;
+  const { data } = await demo(), inv = (await self.NexoStore.get('demo-inventario')) || data.inventario;
   const a = inv.articles.find(x => x.sku === sku || (x.barcode && x.barcode === sku));
   if (!a) throw new Error('No existe un artículo con ese SKU.');
   const names = Object.fromEntries(inv.warehouses.map(w => [w.id, w.name])), extra = data.fichas[a.sku] || { lots: [], movements: [] };
@@ -54,6 +55,7 @@ export function hydrate(root, { cached }) {
     try { if (navigator.share) await navigator.share({ title: 'NEXO', text, url }); else { await navigator.clipboard.writeText(url); toast('Enlace copiado.'); } }
     catch { /* el usuario canceló */ }
   });
+  prefs.addRecent({ sku: state.article.sku, name: state.article.name });
   el.dataset.hydrated = 'true';
   return state;
 }

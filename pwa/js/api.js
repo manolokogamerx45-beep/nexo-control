@@ -1,12 +1,16 @@
 // Acceso a la API de NEXO (Vercel). Sin apiBase, o si el usuario lo elige, se usa el modo demostración.
+import './store.js';
+import { prefs } from './prefs.js';
+const store = self.NexoStore;
 const BASE = self.NEXO_CONFIG.apiBase;
 export const PREFIX = '/api/pwa/v1';
 export const hasServer = () => !!BASE;
 export const isDemo = () => !BASE || localStorage.getItem('nexo.demo') === '1';
 
-let session = { token: sessionStorage.getItem('nexo.token') || '', user: null };
-export const getSession = async () => session;
-export async function setSession(next) { session = next; sessionStorage.setItem('nexo.token', next.token || ''); }
+// La sesión vive en IndexedDB: la página y el service worker (Background Sync) la leen de ahí.
+let session = null;
+export async function getSession() { session ??= (await store.get('session').catch(() => null)) || { token: '', user: null }; return session; }
+export async function setSession(next) { session = next; if (next.token) await store.set('session', next); else await store.del('session'); }
 
 export class ApiError extends Error { constructor(message, status) { super(message); this.status = status; } }
 
@@ -45,13 +49,30 @@ export async function login(email, password) {
 }
 export async function logout() {
   if (!isDemo()) await api('/sesion', { method: 'DELETE' }).catch(() => {});
-  await setSession({ token: '', user: null });
-  localStorage.removeItem('nexo.demo');
+  // Privacidad: al salir se borran la copia local, la cola, las respuestas guardadas y las preferencias.
+  await store.clear();
+  if ('caches' in self) await caches.delete('nexo-data');
+  session = { token: '', user: null };
+  prefs.clear();
 }
+export const pending = () => store.outboxAll();
 
 // Inventario (CSR): Network First en el service worker; aquí solo se pide y se informa si vino de la copia.
+// Si la red y la caché del service worker fallan, se usa la última copia de IndexedDB.
 export async function inventory() {
-  if (isDemo()) { const d = await demo(); return { data: d.data.inventario, cached: !!d.cached }; }
-  const { response, data } = await api('/inventario');
-  return { data, cached: !!response.headers.get('X-Nexo-Cache') };
+  if (isDemo()) {
+    const saved = await store.get('demo-inventario');
+    if (saved) return { data: saved, cached: false };
+    const d = await demo(); await store.set('demo-inventario', d.data.inventario);
+    return { data: d.data.inventario, cached: !!d.cached };
+  }
+  try {
+    const { response, data } = await api('/inventario');
+    await store.set('inventario', data);
+    return { data, cached: !!response.headers.get('X-Nexo-Cache') };
+  } catch (error) {
+    const saved = error.status === 0 && await store.get('inventario');
+    if (saved) return { data: saved, cached: true };
+    throw error;
+  }
 }

@@ -1,6 +1,7 @@
 import { esc, toast } from './app.js';
 import { mountInstall } from './install.js';
-import { hasServer, isDemo, getSession, login, logout } from './api.js';
+import { hasServer, isDemo, getSession, login, logout, pending } from './api.js';
+import { prefs } from './prefs.js';
 
 export async function home(root) {
   const { token, user } = await getSession();
@@ -24,9 +25,15 @@ export async function home(root) {
         </form>`}
       </section>
       <section class="card" id="install-card"></section>
-    </div>`;
+    </div>
+    ${signed && prefs.recent.length ? `<section class="card"><h2>Vistos recientemente</h2><ul class="list">${prefs.recent.map(r =>
+      `<li><a class="row" href="#/articulo/${encodeURIComponent(r.sku)}"><span><strong>${esc(r.name)}</strong><small>${esc(r.sku)}</small></span></a></li>`).join('')}</ul></section>` : ''}`;
   mountInstall(root.querySelector('#install-card'));
-  root.querySelector('#logout')?.addEventListener('click', async () => { await logout(); toast('Sesión cerrada.'); home(root); });
+  root.querySelector('#logout')?.addEventListener('click', async () => {
+    const queued = (await pending()).length;
+    if (queued && !confirm(`Hay ${queued} salida(s) sin enviar. Si sales se perderán. ¿Salir de todos modos?`)) return;
+    await logout(); toast('Sesión cerrada y datos locales borrados.'); home(root);
+  });
   root.querySelector('#use-demo')?.addEventListener('click', () => { localStorage.setItem('nexo.demo', '1'); home(root); });
   const form = root.querySelector('#login');
   form?.addEventListener('submit', async event => {
