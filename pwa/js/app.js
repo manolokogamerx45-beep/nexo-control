@@ -30,8 +30,8 @@ async function render() {
   view.focus({ preventScroll: true });
 }
 
-route(/^\/?$/, async root => { root.innerHTML = '<h1>NEXO</h1><p class="lead">Control de inventario.</p>'; }, 'home');
-route(/^\/inventario$/, async root => { root.innerHTML = '<h1>Inventario</h1>'; }, 'inventario');
+route(/^\/?$/, (...a) => import('./home.js').then(m => m.home(...a)), 'home');
+route(/^\/inventario$/, (...a) => import('./inventario.js').then(m => m.inventario(...a)), 'inventario');
 route(/^\/articulo\/([^/]+)$/, async (root, [sku]) => { root.innerHTML = `<h1>${esc(sku)}</h1>`; }, 'inventario');
 route(/^\/salida$/, async root => { root.innerHTML = '<h1>Registrar salida PEPS</h1>'; }, 'salida');
 

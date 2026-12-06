@@ -1,0 +1,437 @@
+{
+ "inventario": {
+  "company": {
+   "name": "JIDE NEXO (demostración)"
+  },
+  "generatedAt": "2026-12-06T10:00:00.000Z",
+  "warehouses": [
+   {
+    "id": "w-qro",
+    "name": "Almacén Central Querétaro"
+   },
+   {
+    "id": "w-sjr",
+    "name": "Bodega San Juan del Río"
+   }
+  ],
+  "customers": [
+   {
+    "id": "c-suc1",
+    "name": "Sucursal Centro",
+    "kind": "Punto de venta"
+   },
+   {
+    "id": "c-ferr",
+    "name": "Ferretería El Puente",
+    "kind": "Cliente"
+   }
+  ],
+  "articles": [
+   {
+    "id": "a-001",
+    "sku": "ART-001",
+    "barcode": "7501234567890",
+    "name": "Tornillo hexagonal 1/4\" (caja 100)",
+    "unit": "pzas",
+    "stock": {
+     "w-qro": 200,
+     "w-sjr": 40
+    },
+    "minimum": {
+     "w-qro": 50,
+     "w-sjr": 30
+    },
+    "total": 240,
+    "low": false
+   },
+   {
+    "id": "a-002",
+    "sku": "ART-002",
+    "barcode": "7501234567891",
+    "name": "Pintura vinílica blanca 19 L",
+    "unit": "pzas",
+    "stock": {
+     "w-qro": 14,
+     "w-sjr": 3
+    },
+    "minimum": {
+     "w-qro": 10,
+     "w-sjr": 5
+    },
+    "total": 17,
+    "low": true
+   },
+   {
+    "id": "a-003",
+    "sku": "ART-003",
+    "barcode": "7501234567892",
+    "name": "Cemento gris 50 kg",
+    "unit": "pzas",
+    "stock": {
+     "w-qro": 60,
+     "w-sjr": 25
+    },
+    "minimum": {
+     "w-qro": 20,
+     "w-sjr": 10
+    },
+    "total": 85,
+    "low": false
+   },
+   {
+    "id": "a-004",
+    "sku": "ART-004",
+    "barcode": "",
+    "name": "Cable THW calibre 12",
+    "unit": "m",
+    "stock": {
+     "w-qro": 350.5,
+     "w-sjr": 0
+    },
+    "minimum": {
+     "w-qro": 100
+    },
+    "total": 350.5,
+    "low": false
+   },
+   {
+    "id": "a-005",
+    "sku": "ART-005",
+    "barcode": "7501234567894",
+    "name": "Guantes de nitrilo talla M",
+    "unit": "pzas",
+    "stock": {
+     "w-qro": 8,
+     "w-sjr": 60
+    },
+    "minimum": {
+     "w-qro": 20,
+     "w-sjr": 20
+    },
+    "total": 68,
+    "low": true
+   },
+   {
+    "id": "a-006",
+    "sku": "ART-006",
+    "barcode": "7501234567895",
+    "name": "Silicón transparente 280 ml",
+    "unit": "pzas",
+    "stock": {
+     "w-qro": 45,
+     "w-sjr": 18
+    },
+    "minimum": {},
+    "total": 63,
+    "low": false
+   },
+   {
+    "id": "a-007",
+    "sku": "ART-007",
+    "barcode": "",
+    "name": "Arena fina",
+    "unit": "kg",
+    "stock": {
+     "w-qro": 0,
+     "w-sjr": 1250
+    },
+    "minimum": {
+     "w-sjr": 500
+    },
+    "total": 1250,
+    "low": false
+   },
+   {
+    "id": "a-008",
+    "sku": "ART-008",
+    "barcode": "7501234567897",
+    "name": "Cinta de aislar negra",
+    "unit": "pzas",
+    "stock": {
+     "w-qro": 200,
+     "w-sjr": 2
+    },
+    "minimum": {
+     "w-sjr": 10
+    },
+    "total": 202,
+    "low": true
+   }
+  ]
+ },
+ "fichas": {
+  "ART-001": {
+   "lots": [
+    {
+     "lot": "L-2409",
+     "warehouseId": "w-qro",
+     "available": 120,
+     "expiry": "2027-09-30",
+     "location": "A-01-1",
+     "receivedAt": "2026-11-01T15:00:00.000Z"
+    },
+    {
+     "lot": "L-2411",
+     "warehouseId": "w-qro",
+     "available": 80,
+     "expiry": null,
+     "location": "A-01-2",
+     "receivedAt": "2026-11-02T15:00:00.000Z"
+    },
+    {
+     "lot": "L-2410",
+     "warehouseId": "w-sjr",
+     "available": 40,
+     "expiry": null,
+     "location": "B-02-1",
+     "receivedAt": "2026-11-03T15:00:00.000Z"
+    }
+   ],
+   "movements": [
+    {
+     "at": "2026-11-01T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 120,
+     "warehouseId": "w-qro",
+     "reference": "REC-L-2409"
+    },
+    {
+     "at": "2026-11-02T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 80,
+     "warehouseId": "w-qro",
+     "reference": "REC-L-2411"
+    },
+    {
+     "at": "2026-11-03T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 40,
+     "warehouseId": "w-sjr",
+     "reference": "REC-L-2410"
+    }
+   ]
+  },
+  "ART-002": {
+   "lots": [
+    {
+     "lot": "PV-118",
+     "warehouseId": "w-qro",
+     "available": 14,
+     "expiry": "2027-03-15",
+     "location": "C-04-1",
+     "receivedAt": "2026-11-04T15:00:00.000Z"
+    },
+    {
+     "lot": "PV-120",
+     "warehouseId": "w-sjr",
+     "available": 3,
+     "expiry": "2027-05-01",
+     "location": "B-01-3",
+     "receivedAt": "2026-11-05T15:00:00.000Z"
+    }
+   ],
+   "movements": [
+    {
+     "at": "2026-11-04T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 14,
+     "warehouseId": "w-qro",
+     "reference": "REC-PV-118"
+    },
+    {
+     "at": "2026-11-05T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 3,
+     "warehouseId": "w-sjr",
+     "reference": "REC-PV-120"
+    }
+   ]
+  },
+  "ART-003": {
+   "lots": [
+    {
+     "lot": "CG-77",
+     "warehouseId": "w-qro",
+     "available": 60,
+     "expiry": "2027-01-20",
+     "location": "D-01-1",
+     "receivedAt": "2026-11-06T15:00:00.000Z"
+    },
+    {
+     "lot": "CG-78",
+     "warehouseId": "w-sjr",
+     "available": 25,
+     "expiry": "2027-02-10",
+     "location": "D-01-1",
+     "receivedAt": "2026-11-07T15:00:00.000Z"
+    }
+   ],
+   "movements": [
+    {
+     "at": "2026-11-06T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 60,
+     "warehouseId": "w-qro",
+     "reference": "REC-CG-77"
+    },
+    {
+     "at": "2026-11-07T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 25,
+     "warehouseId": "w-sjr",
+     "reference": "REC-CG-78"
+    }
+   ]
+  },
+  "ART-004": {
+   "lots": [
+    {
+     "lot": "CB-12A",
+     "warehouseId": "w-qro",
+     "available": 350.5,
+     "expiry": null,
+     "location": "E-02-2",
+     "receivedAt": "2026-11-08T15:00:00.000Z"
+    }
+   ],
+   "movements": [
+    {
+     "at": "2026-11-08T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 350.5,
+     "warehouseId": "w-qro",
+     "reference": "REC-CB-12A"
+    }
+   ]
+  },
+  "ART-005": {
+   "lots": [
+    {
+     "lot": "GN-55",
+     "warehouseId": "w-qro",
+     "available": 8,
+     "expiry": "2027-12-31",
+     "location": "F-03-1",
+     "receivedAt": "2026-11-09T15:00:00.000Z"
+    },
+    {
+     "lot": "GN-56",
+     "warehouseId": "w-sjr",
+     "available": 60,
+     "expiry": "2028-01-31",
+     "location": "F-01-1",
+     "receivedAt": "2026-11-10T15:00:00.000Z"
+    }
+   ],
+   "movements": [
+    {
+     "at": "2026-11-09T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 8,
+     "warehouseId": "w-qro",
+     "reference": "REC-GN-55"
+    },
+    {
+     "at": "2026-11-10T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 60,
+     "warehouseId": "w-sjr",
+     "reference": "REC-GN-56"
+    }
+   ]
+  },
+  "ART-006": {
+   "lots": [
+    {
+     "lot": "SI-09",
+     "warehouseId": "w-qro",
+     "available": 45,
+     "expiry": "2027-06-30",
+     "location": "C-02-4",
+     "receivedAt": "2026-11-11T15:00:00.000Z"
+    },
+    {
+     "lot": "SI-10",
+     "warehouseId": "w-sjr",
+     "available": 18,
+     "expiry": "2027-08-31",
+     "location": "C-02-1",
+     "receivedAt": "2026-11-12T15:00:00.000Z"
+    }
+   ],
+   "movements": [
+    {
+     "at": "2026-11-11T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 45,
+     "warehouseId": "w-qro",
+     "reference": "REC-SI-09"
+    },
+    {
+     "at": "2026-11-12T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 18,
+     "warehouseId": "w-sjr",
+     "reference": "REC-SI-10"
+    }
+   ]
+  },
+  "ART-007": {
+   "lots": [
+    {
+     "lot": "AR-01",
+     "warehouseId": "w-sjr",
+     "available": 1250,
+     "expiry": null,
+     "location": "PATIO",
+     "receivedAt": "2026-11-13T15:00:00.000Z"
+    }
+   ],
+   "movements": [
+    {
+     "at": "2026-11-13T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 1250,
+     "warehouseId": "w-sjr",
+     "reference": "REC-AR-01"
+    }
+   ]
+  },
+  "ART-008": {
+   "lots": [
+    {
+     "lot": "CA-33",
+     "warehouseId": "w-qro",
+     "available": 200,
+     "expiry": null,
+     "location": "A-05-1",
+     "receivedAt": "2026-11-14T15:00:00.000Z"
+    },
+    {
+     "lot": "CA-34",
+     "warehouseId": "w-sjr",
+     "available": 2,
+     "expiry": null,
+     "location": "A-05-1",
+     "receivedAt": "2026-11-15T15:00:00.000Z"
+    }
+   ],
+   "movements": [
+    {
+     "at": "2026-11-14T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 200,
+     "warehouseId": "w-qro",
+     "reference": "REC-CA-33"
+    },
+    {
+     "at": "2026-11-15T15:00:00.000Z",
+     "type": "Entrada",
+     "qty": 2,
+     "warehouseId": "w-sjr",
+     "reference": "REC-CA-34"
+    }
+   ]
+  }
+ }
+}

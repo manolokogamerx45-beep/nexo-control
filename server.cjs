@@ -13,6 +13,7 @@ function createApp(config = {}) {
   if (process.env.NODE_ENV === 'production' && !secure) throw new Error('APP_ORIGIN debe usar HTTPS en producción.');
   const db = A.openDatabase(config.database || {});
   const operations = require('./lib/operations.cjs').operations(db);
+  const pwa = require('./lib/pwa.cjs');
   const clientId = config.googleClientId ?? process.env.GOOGLE_CLIENT_ID;
   const clientSecret = config.googleClientSecret ?? process.env.GOOGLE_CLIENT_SECRET;
   const googleReady = !!(clientId && clientSecret);
@@ -46,6 +47,7 @@ function createApp(config = {}) {
     if (active && user.status !== 'active') A.bad('Tu cuenta está pendiente de aprobación.', 403);
     return user;
   }
+  const pwaApi = pwa.createPwaApi({ db, json, body, clientIp, origin, operations });
   const server = http.createServer(async (req,res) => {
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','no-referrer');
@@ -62,6 +64,8 @@ function createApp(config = {}) {
         catch { return json(res,503,{ok:false}); }
         return json(res,200,{ok:true});
       }
+      // La PWA (GitHub Pages) usa su propia API con CORS y token Bearer.
+      if (route.startsWith(pwa.PREFIX + '/') || route === pwa.PREFIX) return await pwaApi.handle(req, res, url);
       if (['POST','PATCH','DELETE','PUT'].includes(req.method) && req.headers.origin !== origin) A.bad('Origen de solicitud no permitido.',403);
       if (route==='/api/v1/auth/config' && req.method==='GET') {
         const company=await db.operationGet('settings','company');
