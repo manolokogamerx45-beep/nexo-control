@@ -4,6 +4,7 @@ import { esc, toast } from './app.js';
 import { inventory, isDemo, getSession, demo } from './api.js';
 import { prefs } from './prefs.js';
 import './outbox-sync.js';
+import { mountScanner } from './scanner.js';
 const store = self.NexoStore;
 
 export async function requestSync() {
@@ -43,6 +44,7 @@ export async function salida(root, params, query) {
     const a = find(code.value), w = form.warehouseId.value;
     info.innerHTML = a ? `<strong>${esc(a.name)}</strong> · disponible en este almacén: ${fmt(a.stock[w] || 0)} ${esc(a.unit)}` : code.value.trim() ? 'No hay un artículo con ese código en el inventario guardado.' : 'Escribe un SKU para ver el artículo.';
   };
+  mountScanner(form.querySelector('#scanner-slot'), code);
   code.addEventListener('input', show); form.warehouseId.addEventListener('change', () => { prefs.warehouse = form.warehouseId.value; show(); }); show();
 
   async function paintQueue() {
