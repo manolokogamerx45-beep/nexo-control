@@ -1,4 +1,5 @@
 import { esc, toast } from './app.js';
+import { mountInstall } from './install.js';
 import { hasServer, isDemo, getSession, login, logout } from './api.js';
 
 export async function home(root) {
@@ -22,8 +23,9 @@ export async function home(root) {
           <button class="btn" id="use-demo" type="button">Usar datos de demostración</button></div>
         </form>`}
       </section>
-      <section class="card" id="install-card"><h2>Instala NEXO</h2><p class="muted">Ábrela desde tu pantalla de inicio como una app.</p></section>
+      <section class="card" id="install-card"></section>
     </div>`;
+  mountInstall(root.querySelector('#install-card'));
   root.querySelector('#logout')?.addEventListener('click', async () => { await logout(); toast('Sesión cerrada.'); home(root); });
   root.querySelector('#use-demo')?.addEventListener('click', () => { localStorage.setItem('nexo.demo', '1'); home(root); });
   const form = root.querySelector('#login');

@@ -8,7 +8,7 @@ const DATA_CACHE = 'nexo-data';
 const API = self.NEXO_CONFIG.apiBase ? new URL(self.NEXO_CONFIG.apiBase).origin : null;
 // App shell: todo lo necesario para abrir NEXO sin red. Rutas relativas al scope (GitHub Pages /nexo-control/).
 const SHELL = ['./', 'index.html', 'offline.html', 'styles.css', 'config.js', 'manifest.webmanifest',
-  'js/app.js', 'js/sw-register.js', 'js/api.js', 'js/home.js', 'js/inventario.js', 'js/ficha.js', 'js/ficha-render.js', 'demo-data.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+  'js/app.js', 'js/sw-register.js', 'js/api.js', 'js/install.js', 'js/home.js', 'js/inventario.js', 'js/ficha.js', 'js/ficha-render.js', 'demo-data.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(STATIC_CACHE).then(cache => cache.addAll(SHELL)));

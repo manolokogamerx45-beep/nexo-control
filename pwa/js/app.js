@@ -1,6 +1,7 @@
 // App shell de NEXO: enrutador por hash (compatible con GitHub Pages en subcarpeta),
 // barra de navegación y contenedor de vistas.
 import { registerServiceWorker } from './sw-register.js';
+import { watchInstall } from './install.js';
 const view = document.getElementById('view');
 const routes = [];
 
@@ -42,6 +43,9 @@ function network() {
 }
 addEventListener('online', network); addEventListener('offline', network);
 addEventListener('hashchange', render);
-network(); render();
+watchInstall();
+network();
 registerServiceWorker().catch(() => toast('No se pudo activar el modo sin conexión.'));
-document.getElementById('splash').classList.add('done');
+// Splash (C6): se muestra al abrir, con el mismo color de fondo que el manifiesto, hasta que la primera vista está lista.
+const splash = document.getElementById('splash'), shown = Date.now();
+render().finally(() => setTimeout(() => { splash.classList.add('done'); splash.setAttribute('aria-hidden', 'true'); }, Math.max(0, 900 - (Date.now() - shown))));
