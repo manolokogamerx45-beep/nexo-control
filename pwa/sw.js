@@ -10,7 +10,7 @@ const DATA_CACHE = 'nexo-data';
 const API = self.NEXO_CONFIG.apiBase ? new URL(self.NEXO_CONFIG.apiBase).origin : null;
 // App shell: todo lo necesario para abrir NEXO sin red. Rutas relativas al scope (GitHub Pages /nexo-control/).
 const SHELL = ['./', 'index.html', 'offline.html', 'styles.css', 'config.js', 'manifest.webmanifest',
-  'js/app.js', 'js/sw-register.js', 'js/api.js', 'js/install.js', 'js/store.js', 'js/prefs.js', 'js/outbox-sync.js', 'js/salida.js', 'js/home.js', 'js/inventario.js', 'js/ficha.js', 'js/ficha-render.js', 'demo-data.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+  'js/app.js', 'js/sw-register.js', 'js/api.js', 'js/install.js', 'js/store.js', 'js/prefs.js', 'js/outbox-sync.js', 'js/salida.js', 'js/push.js', 'js/home.js', 'js/inventario.js', 'js/ficha.js', 'js/ficha-render.js', 'demo-data.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(STATIC_CACHE).then(cache => cache.addAll(SHELL)));
@@ -92,4 +92,24 @@ self.addEventListener('sync', event => {
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
   if (event.data && event.data.type === 'VERSION') event.ports[0]?.postMessage(VERSION);
+});
+
+// ---- Notificaciones push (C10) ----
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data && event.data.text() }; }
+  event.waitUntil(self.registration.showNotification(data.title || 'NEXO', {
+    body: data.body || 'Tienes un aviso nuevo de inventario.',
+    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: data.tag || 'nexo', renotify: true,
+    data: { url: data.url || '#/' }
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = new URL('./' + (event.notification.data?.url || '#/'), self.registration.scope).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const open = list.find(c => c.url.startsWith(self.registration.scope));
+    if (open) return open.navigate(target).then(c => (c || open).focus());
+    return self.clients.openWindow(target);
+  }));
 });

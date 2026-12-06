@@ -1,5 +1,6 @@
 import { esc, toast } from './app.js';
 import { mountInstall } from './install.js';
+import { mountPush } from './push.js';
 import { hasServer, isDemo, getSession, login, logout, pending } from './api.js';
 import { prefs } from './prefs.js';
 
@@ -25,11 +26,13 @@ export async function home(root) {
         </form>`}
       </section>
       <section class="card" id="install-card"></section>
+      ${signed ? '<section class="card" id="push-card"></section>' : ''}
     </div>
     ${signed && prefs.recent.length ? `<section class="card"><h2>Vistos recientemente</h2><ul class="list">${prefs.recent.map(r =>
       `<li><a class="row" href="#/articulo/${encodeURIComponent(r.sku)}"><span><strong>${esc(r.name)}</strong><small>${esc(r.sku)}</small></span></a></li>`).join('')}</ul></section>` : ''}
     <p class="muted">NEXO PWA versión ${esc(self.NEXO_CONFIG.version)}${hasServer() ? '' : ' · sin servidor configurado'}</p>`;
   mountInstall(root.querySelector('#install-card'));
+  if (signed) mountPush(root.querySelector('#push-card')).catch(() => {});
   root.querySelector('#logout')?.addEventListener('click', async () => {
     const queued = (await pending()).length;
     if (queued && !confirm(`Hay ${queued} salida(s) sin enviar. Si sales se perderán. ¿Salir de todos modos?`)) return;

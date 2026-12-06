@@ -15,7 +15,8 @@
   },
   "dependencies": {
     "@google-cloud/firestore": "^9.2.0",
-    "google-auth-library": "^10.0.0"
+    "google-auth-library": "^10.0.0",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "firebase-tools": "^15.30.2"

@@ -47,7 +47,7 @@ function createApp(config = {}) {
     if (active && user.status !== 'active') A.bad('Tu cuenta está pendiente de aprobación.', 403);
     return user;
   }
-  const pwaApi = pwa.createPwaApi({ db, json, body, clientIp, origin, operations });
+  const pwaApi = pwa.createPwaApi({ db, json, body, clientIp, origin, operations, pushSender: config.pushSender });
   const server = http.createServer(async (req,res) => {
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','no-referrer');
