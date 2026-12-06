@@ -33,8 +33,8 @@
       '<div class="actions"><a class="btn primary" href="#/salida?sku=' + encodeURIComponent(a.sku) + '">Registrar salida</a>' +
       '<button class="btn" type="button" data-action="refresh" disabled>Actualizar existencias</button>' +
       '<button class="btn" type="button" data-action="share" disabled>Compartir</button></div>' +
-      '<section class="card"><h2>Existencias por almacén</h2><table><thead><tr><th>Almacén</th><th class="num">Disponible</th><th class="num">Mínimo</th><th>Estado</th></tr></thead><tbody>' + stock + '</tbody></table></section>' +
-      '<section class="card"><h2>Lotes en orden PEPS</h2><p class="muted">La siguiente salida toma primero el lote 1.</p><table><thead><tr><th>#</th><th>Lote</th><th>Almacén</th><th class="num">Disp.</th><th>Caducidad</th><th>Ubicación</th></tr></thead><tbody>' + lots + '</tbody></table></section>' +
+      '<section class="card"><h2>Existencias por almacén</h2><div class="table-wrap"><table><thead><tr><th>Almacén</th><th class="num">Disponible</th><th class="num">Mínimo</th><th>Estado</th></tr></thead><tbody>' + stock + '</tbody></table></div></section>' +
+      '<section class="card"><h2>Lotes en orden PEPS</h2><p class="muted">La siguiente salida toma primero el lote 1.</p><div class="table-wrap"><table><thead><tr><th>#</th><th>Lote</th><th>Almacén</th><th class="num">Disp.</th><th>Caducidad</th><th>Ubicación</th></tr></thead><tbody>' + lots + '</tbody></table></div></section>' +
       '<section class="card"><h2>Últimos movimientos</h2><ul class="list">' + moves + '</ul></section>' +
       '<script type="application/json" data-ficha-state>' + json + '</script></article>';
   }

@@ -57,6 +57,17 @@ El repositorio incluye `vercel.json` y `api/index.js`: Vercel ejecuta el mismo s
 
 Para la app móvil, compila apuntando al dominio publicado: `flutter build apk --release --dart-define=API_BASE_URL=https://TU-PROYECTO.vercel.app`.
 
+## PWA en GitHub Pages (`pwa/`)
+
+La carpeta [`pwa/`](pwa/README.md) es la Aplicación Web Progresiva de NEXO: Splash, Home con botón de instalación, Inventario (CSR), Ficha del artículo con SSR hidratada y Registrar salida PEPS con escáner de cámara, cola sin conexión y Background Sync. El cliente se publica en GitHub Pages y usa la API `/api/pwa/v1` de este mismo servidor en Vercel. Correspondencia con C1–C12: [docs/pwa-correspondencia.md](docs/pwa-correspondencia.md).
+
+1. **Variables en Vercel** (además de las de la sección anterior): `PWA_ORIGIN=https://manolokogamerx45-beep.github.io`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT=mailto:...`. Genera el par VAPID con `npx web-push generate-vapid-keys`; la clave privada nunca va al repositorio.
+2. **Variable del repositorio** (Settings → Secrets and variables → Actions → *Variables*): `NEXO_API_BASE=https://TU-PROYECTO.vercel.app`.
+3. **GitHub Pages**: Settings → Pages → *Source: GitHub Actions*. Cada push a `main` que toque `pwa/` publica en `https://manolokogamerx45-beep.github.io/nexo-control/`.
+4. **Versión**: al publicar cambios del cliente, sube `VERSION` en `pwa/sw.js` y `version` en `pwa/config.js` (la prueba exige que coincidan); los usuarios verán el aviso «Hay una versión nueva de NEXO».
+
+En local: `npm run pwa:dev` levanta la API con datos de ejemplo en `http://127.0.0.1:4173` y la PWA en `http://127.0.0.1:8080` (usuario `almacen@nexo.test`, contraseña `NexoPrueba2026!`). Con eso corriendo, `npm run test:e2e` prueba C2–C12 en Chromium y guarda capturas.
+
 ## Tecnologías utilizadas
 
 | Componente | Tecnología y función |

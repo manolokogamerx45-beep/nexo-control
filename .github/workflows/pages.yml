@@ -1,0 +1,38 @@
+name: Publicar PWA en GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths: ['pwa/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      # La URL de la API es pública: se guarda como variable del repositorio (no como secreto)
+      # en Settings → Secrets and variables → Actions → Variables → NEXO_API_BASE.
+      - name: Configurar la URL de la API
+        env:
+          NEXO_API_BASE: ${{ vars.NEXO_API_BASE }}
+        run: |
+          if [ -n "$NEXO_API_BASE" ]; then
+            case "$NEXO_API_BASE" in https://*) ;; *) echo "NEXO_API_BASE debe usar https://"; exit 1;; esac
+            sed -i "s#apiBase: ''#apiBase: '${NEXO_API_BASE%/}'#" pwa/config.js
+          fi
+          grep apiBase pwa/config.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pwa
+      - id: deployment
+        uses: actions/deploy-pages@v4

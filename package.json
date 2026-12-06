@@ -11,7 +11,9 @@
     "dev": "node --env-file-if-exists=.env --watch server.cjs",
     "test": "node --test tests/*.test.cjs",
     "test:firestore": "firebase emulators:exec --only firestore --project demo-nexo \"npm test\"",
-    "admin:create": "node --env-file-if-exists=.env scripts/create-admin.cjs"
+    "admin:create": "node --env-file-if-exists=.env scripts/create-admin.cjs",
+    "pwa:dev": "node scripts/pwa-dev.cjs",
+    "test:e2e": "node tests/e2e/pwa.e2e.cjs"
   },
   "dependencies": {
     "@google-cloud/firestore": "^9.2.0",
