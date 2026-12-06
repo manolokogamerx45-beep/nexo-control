@@ -32,7 +32,7 @@ async function render() {
 
 route(/^\/?$/, (...a) => import('./home.js').then(m => m.home(...a)), 'home');
 route(/^\/inventario$/, (...a) => import('./inventario.js').then(m => m.inventario(...a)), 'inventario');
-route(/^\/articulo\/([^/]+)$/, async (root, [sku]) => { root.innerHTML = `<h1>${esc(sku)}</h1>`; }, 'inventario');
+route(/^\/articulo\/([^/]+)$/, (...a) => import('./ficha.js').then(m => m.ficha(...a)), 'inventario');
 route(/^\/salida$/, async root => { root.innerHTML = '<h1>Registrar salida PEPS</h1>'; }, 'salida');
 
 function network() {

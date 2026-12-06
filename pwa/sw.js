@@ -8,7 +8,7 @@ const DATA_CACHE = 'nexo-data';
 const API = self.NEXO_CONFIG.apiBase ? new URL(self.NEXO_CONFIG.apiBase).origin : null;
 // App shell: todo lo necesario para abrir NEXO sin red. Rutas relativas al scope (GitHub Pages /nexo-control/).
 const SHELL = ['./', 'index.html', 'offline.html', 'styles.css', 'config.js', 'manifest.webmanifest',
-  'js/app.js', 'js/sw-register.js', 'js/api.js', 'js/home.js', 'js/inventario.js', 'demo-data.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+  'js/app.js', 'js/sw-register.js', 'js/api.js', 'js/home.js', 'js/inventario.js', 'js/ficha.js', 'js/ficha-render.js', 'demo-data.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(STATIC_CACHE).then(cache => cache.addAll(SHELL)));
@@ -30,14 +30,14 @@ async function cacheFirst(request) {
   return response;
 }
 // Network First: datos que deben estar al día (inventario). Sin red o tras 5 s se usa la copia.
-async function networkFirst(request) {
+async function networkFirst(request, key = request) {
   const cache = await caches.open(DATA_CACHE);
   try {
     const response = await Promise.race([fetch(request), new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000))]);
-    if (response.ok) await cache.put(request, response.clone());
+    if (response.ok) await cache.put(key, response.clone());
     return response;
   } catch (error) {
-    const hit = (await cache.match(request)) || (await caches.match(request, { ignoreSearch: true }));
+    const hit = (await cache.match(key)) || (await caches.match(request, { ignoreSearch: true }));
     if (hit) return withHeader(hit, 'X-Nexo-Cache', 'network-first-fallback');
     throw error;
   }
@@ -64,7 +64,11 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (API && url.origin === API) {
     if (url.pathname === '/api/pwa/v1/inventario') event.respondWith(networkFirst(request));
-    else if (url.pathname.startsWith('/api/pwa/v1/articulo/')) event.respondWith(staleWhileRevalidate(event));
+    else if (url.pathname.startsWith('/api/pwa/v1/articulo/')) {
+      // «Actualizar existencias» pide ?fresh=1: va a la red y renueva la copia de la ficha.
+      if (url.searchParams.has('fresh')) event.respondWith(networkFirst(request, url.origin + url.pathname));
+      else event.respondWith(staleWhileRevalidate(event));
+    }
     return; // sesión, push y demás: solo red.
   }
   if (url.origin !== self.location.origin) return;
