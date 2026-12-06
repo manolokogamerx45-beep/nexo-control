@@ -34,7 +34,7 @@ async function render() {
 route(/^\/?$/, (...a) => import('./home.js').then(m => m.home(...a)), 'home');
 route(/^\/inventario$/, (...a) => import('./inventario.js').then(m => m.inventario(...a)), 'inventario');
 route(/^\/articulo\/([^/]+)$/, (...a) => import('./ficha.js').then(m => m.ficha(...a)), 'inventario');
-route(/^\/salida$/, async root => { root.innerHTML = '<h1>Registrar salida PEPS</h1>'; }, 'salida');
+route(/^\/salida$/, (...a) => import('./salida.js').then(m => m.salida(...a)), 'salida');
 
 function network() {
   const net = document.getElementById('net');
@@ -42,6 +42,8 @@ function network() {
   net.classList.toggle('off', !navigator.onLine);
 }
 addEventListener('online', network); addEventListener('offline', network);
+// Respaldo de Background Sync: al volver la conexión se intenta enviar la cola desde la página.
+addEventListener('online', () => import('./salida.js').then(m => m.requestSync()));
 addEventListener('hashchange', render);
 watchInstall();
 network();

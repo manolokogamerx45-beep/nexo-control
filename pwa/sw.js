@@ -1,6 +1,6 @@
 // Service worker de NEXO PWA.
 'use strict';
-importScripts('config.js');
+importScripts('config.js', 'js/store.js', 'js/outbox-sync.js');
 const VERSION = 'v1';
 const STATIC_CACHE = 'nexo-static-' + VERSION;
 // Los datos no dependen de la versión del código: se conservan al actualizar y se borran al cerrar sesión.
@@ -8,7 +8,7 @@ const DATA_CACHE = 'nexo-data';
 const API = self.NEXO_CONFIG.apiBase ? new URL(self.NEXO_CONFIG.apiBase).origin : null;
 // App shell: todo lo necesario para abrir NEXO sin red. Rutas relativas al scope (GitHub Pages /nexo-control/).
 const SHELL = ['./', 'index.html', 'offline.html', 'styles.css', 'config.js', 'manifest.webmanifest',
-  'js/app.js', 'js/sw-register.js', 'js/api.js', 'js/install.js', 'js/store.js', 'js/prefs.js', 'js/home.js', 'js/inventario.js', 'js/ficha.js', 'js/ficha-render.js', 'demo-data.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+  'js/app.js', 'js/sw-register.js', 'js/api.js', 'js/install.js', 'js/store.js', 'js/prefs.js', 'js/outbox-sync.js', 'js/salida.js', 'js/home.js', 'js/inventario.js', 'js/ficha.js', 'js/ficha-render.js', 'demo-data.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(STATIC_CACHE).then(cache => cache.addAll(SHELL)));
@@ -78,4 +78,9 @@ self.addEventListener('fetch', event => {
   }
   if (url.pathname.endsWith('/demo-data.json')) { event.respondWith(networkFirst(request)); return; }
   event.respondWith(cacheFirst(request));
+});
+
+// ---- Background Sync (C8) ----
+self.addEventListener('sync', event => {
+  if (event.tag === self.NexoSync.TAG) event.waitUntil(self.NexoSync.flush());
 });

@@ -14,7 +14,8 @@ async function demoState(sku) {
   const { data } = await demo(), inv = (await self.NexoStore.get('demo-inventario')) || data.inventario;
   const a = inv.articles.find(x => x.sku === sku || (x.barcode && x.barcode === sku));
   if (!a) throw new Error('No existe un artículo con ese SKU.');
-  const names = Object.fromEntries(inv.warehouses.map(w => [w.id, w.name])), extra = data.fichas[a.sku] || { lots: [], movements: [] };
+  const fichas = (await self.NexoStore.get('demo-fichas')) || data.fichas;
+  const names = Object.fromEntries(inv.warehouses.map(w => [w.id, w.name])), extra = fichas[a.sku] || { lots: [], movements: [] };
   return {
     source: 'client', generatedAt: new Date().toISOString(), company: inv.company.name,
     article: { id: a.id, sku: a.sku, name: a.name, unit: a.unit, barcode: a.barcode },
