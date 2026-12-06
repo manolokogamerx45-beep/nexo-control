@@ -1,7 +1,9 @@
 // Service worker de NEXO PWA.
 'use strict';
 importScripts('config.js', 'js/store.js', 'js/outbox-sync.js');
-const VERSION = 'v1';
+// Cambia VERSION (y config.js → version) en cada publicación: así el navegador detecta el SW nuevo
+// y la caché de estáticos se renueva. La prueba automática comprueba que ambos coincidan.
+const VERSION = '1.0.0';
 const STATIC_CACHE = 'nexo-static-' + VERSION;
 // Los datos no dependen de la versión del código: se conservan al actualizar y se borran al cerrar sesión.
 const DATA_CACHE = 'nexo-data';
@@ -83,4 +85,11 @@ self.addEventListener('fetch', event => {
 // ---- Background Sync (C8) ----
 self.addEventListener('sync', event => {
   if (event.tag === self.NexoSync.TAG) event.waitUntil(self.NexoSync.flush());
+});
+
+// ---- Actualización (C9) ----
+// El SW nuevo espera hasta que el usuario pulsa «Actualizar» en el aviso.
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data && event.data.type === 'VERSION') event.ports[0]?.postMessage(VERSION);
 });

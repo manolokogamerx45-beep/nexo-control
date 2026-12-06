@@ -27,7 +27,8 @@ export async function home(root) {
       <section class="card" id="install-card"></section>
     </div>
     ${signed && prefs.recent.length ? `<section class="card"><h2>Vistos recientemente</h2><ul class="list">${prefs.recent.map(r =>
-      `<li><a class="row" href="#/articulo/${encodeURIComponent(r.sku)}"><span><strong>${esc(r.name)}</strong><small>${esc(r.sku)}</small></span></a></li>`).join('')}</ul></section>` : ''}`;
+      `<li><a class="row" href="#/articulo/${encodeURIComponent(r.sku)}"><span><strong>${esc(r.name)}</strong><small>${esc(r.sku)}</small></span></a></li>`).join('')}</ul></section>` : ''}
+    <p class="muted">NEXO PWA versión ${esc(self.NEXO_CONFIG.version)}${hasServer() ? '' : ' · sin servidor configurado'}</p>`;
   mountInstall(root.querySelector('#install-card'));
   root.querySelector('#logout')?.addEventListener('click', async () => {
     const queued = (await pending()).length;
