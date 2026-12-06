@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>NEXO · Control de inventario</title>
+  <meta name="description" content="NEXO: inventario, fichas de artículo y salidas PEPS desde cualquier dispositivo, con o sin conexión.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div id="splash" class="splash" role="status" aria-live="polite">
+    <div class="splash-mark" aria-hidden="true">n</div>
+    <p class="splash-name">NEXO</p>
+    <p class="splash-sub">Control de inventario</p>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="NEXO, inicio"><span class="brand-mark" aria-hidden="true">n</span>nexo</a>
+    <span id="net" class="chip" aria-live="polite">En línea</span>
+  </header>
+
+  <div id="update-banner" class="banner" role="alert" hidden>
+    <span>Hay una versión nueva de NEXO.</span>
+    <button id="update-apply" class="btn small primary" type="button">Actualizar</button>
+  </div>
+
+  <main id="view" tabindex="-1"></main>
+
+  <nav class="tabbar" aria-label="Navegación principal">
+    <a href="#/" data-tab="home">Inicio</a>
+    <a href="#/inventario" data-tab="inventario">Inventario</a>
+    <a href="#/salida" data-tab="salida">Salida PEPS</a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
