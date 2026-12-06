@@ -1,5 +1,6 @@
 // App shell de NEXO: enrutador por hash (compatible con GitHub Pages en subcarpeta),
 // barra de navegación y contenedor de vistas.
+import { registerServiceWorker } from './sw-register.js';
 const view = document.getElementById('view');
 const routes = [];
 
@@ -42,4 +43,5 @@ function network() {
 addEventListener('online', network); addEventListener('offline', network);
 addEventListener('hashchange', render);
 network(); render();
+registerServiceWorker().catch(() => toast('No se pudo activar el modo sin conexión.'));
 document.getElementById('splash').classList.add('done');
