@@ -62,3 +62,18 @@ test('offline support keeps data in this browser only and erases it on sign-out'
   assert.match(app, /_operationId:body\?\._operationId\|\|crypto\.randomUUID\(\)/);
   assert.doesNotMatch(app, /localStorage/);
 });
+
+test('the main page offers to install Nexo: install.js is served, cached and loaded', async t => {
+  const app = createApp({ database: { memory: true }, origin: ORIGIN, googleClientId: '', googleClientSecret: '' });
+  await app.ready;
+  await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => { await new Promise(resolve => app.server.close(resolve)); await app.closed; });
+  const response = await fetch('http://127.0.0.1:' + app.server.address().port + '/install.js');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /^text\/javascript/);
+  const code = await response.text();
+  assert.match(code, /beforeinstallprompt/);
+  assert.match(code, /Agregar a inicio/);
+  assert.match(dist('index.html'), /<script src="install\.js" defer><\/script>/);
+  assert.match(dist('sw.js'), /'\/install\.js'/);
+});

@@ -246,3 +246,14 @@ body:has(dialog[open]),body.menu-open{overflow:hidden}
 .count-table td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .count-table input{width:110px;padding:8px}
 .count-table tr.scanned td{background:var(--ok-bg)}
+
+/* ===== Aviso «Instalar Nexo» (install.js) ===== */
+.install-banner{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:35;width:min(560px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:0 10px 40px #12231b33}
+.install-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--lime);color:#14231b;flex-shrink:0}
+.install-icon svg{width:22px;height:22px}
+.install-text{flex:1;min-width:180px;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.45}
+.install-text strong{font-size:15px;color:var(--ink)}
+.install-actions{display:flex;gap:8px;margin-left:auto}
+.install-actions .button{min-height:40px;padding:9px 14px}
+@media (max-width:480px){.install-banner{bottom:10px}.install-actions{width:100%}.install-actions .button{flex:1}}
+@media print{.install-banner{display:none}}
