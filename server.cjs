@@ -47,6 +47,26 @@ function createApp(config = {}) {
     if (active && user.status !== 'active') A.bad('Tu cuenta está pendiente de aprobación.', 403);
     return user;
   }
+  // Archivos estáticos de la PWA (carpeta pwa/). config.js se entrega con apiBase = este origen,
+  // así la PWA publicada en Vercel usa la API del mismo servidor sin CORS.
+  const pwaRoot = path.join(__dirname, 'pwa');
+  const pwaTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png' };
+  const pwaCsp = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+  function servePwa(req, res, route) {
+    if (!['GET','HEAD'].includes(req.method)) A.bad('Método no permitido.', 405);
+    let rel; try { rel = decodeURIComponent(route.slice('/pwa/'.length)) || 'index.html'; } catch { A.bad('Archivo no encontrado.', 404); }
+    if (!/^[A-Za-z0-9_-][A-Za-z0-9._/-]*$/.test(rel) || rel.split('/').some(part => part === '' || part.startsWith('.'))) A.bad('Archivo no encontrado.', 404);
+    const file = path.join(pwaRoot, rel), type = pwaTypes[path.extname(file)];
+    if (!type || !file.startsWith(pwaRoot + path.sep) || rel === 'README.md' || !fs.existsSync(file) || !fs.statSync(file).isFile()) A.bad('Archivo no encontrado.', 404);
+    let content = fs.readFileSync(file);
+    if (rel === 'config.js') content = Buffer.from(content.toString('utf8').replace("apiBase: ''", 'apiBase: ' + JSON.stringify(origin.replace(/\/$/, ''))));
+    res.setHeader('Content-Security-Policy', pwaCsp);
+    // El service worker decide qué se guarda en caché; el navegador siempre revalida con el servidor.
+    res.setHeader('Cache-Control', 'no-cache');
+    res.writeHead(200, { 'Content-Type': type });
+    res.end(req.method === 'HEAD' ? undefined : content);
+  }
   const pwaApi = pwa.createPwaApi({ db, json, body, clientIp, origin, operations, pushSender: config.pushSender });
   const server = http.createServer(async (req,res) => {
     res.setHeader('X-Content-Type-Options','nosniff');
@@ -237,6 +257,9 @@ function createApp(config = {}) {
         const user=await authenticate(req,true);
         return json(res,200,await operations.handle(user,req.method,route.slice('/api/v1/operations'.length),req.method==='GET'?{}:await body(req)));
       }
+      // La PWA también se publica en este mismo servidor (Vercel), en /pwa/, junto a su API.
+      if (route === '/pwa') return redirect(res, '/pwa/');
+      if (route.startsWith('/pwa/')) return servePwa(req, res, route);
       if(route.startsWith('/api/'))A.bad('Endpoint no encontrado.',404);
       if(!['GET','HEAD'].includes(req.method))A.bad('Método no permitido.',405);
       const allowed={'/':'index.html','/index.html':'index.html','/styles.css':'styles.css','/auth.css':'auth.css','/auth.js':'auth.js','/theme.js':'theme.js','/theme.css':'theme.css','/app.js':'app.js','/aviso-privacidad':'aviso-privacidad.html','/aviso-privacidad.html':'aviso-privacidad.html',

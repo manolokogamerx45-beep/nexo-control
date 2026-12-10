@@ -104,3 +104,23 @@ test('cliente PWA: manifiesto, precarga, versión y sin claves privadas', () => 
   const base = /apiBase: '([^']*)'/.exec(pwaFile('config.js'))[1];
   assert.ok(base === '' || base.startsWith('https://'));
 });
+
+test('La PWA se publica en /pwa/ del mismo servidor, con apiBase del propio origen y sin rutas fuera de pwa/', async t => {
+  const { app } = await setup(t);
+  const base = 'http://127.0.0.1:' + app.server.address().port;
+  const redirect = await fetch(base + '/pwa', { redirect: 'manual' });
+  assert.equal(redirect.status, 302); assert.equal(redirect.headers.get('location'), '/pwa/');
+  const index = await fetch(base + '/pwa/');
+  assert.equal(index.status, 200); assert.match(index.headers.get('content-type'), /text\/html/);
+  assert.match(await index.text(), /manifest\.webmanifest/);
+  const manifest = await fetch(base + '/pwa/manifest.webmanifest');
+  assert.match(manifest.headers.get('content-type'), /application\/manifest\+json/);
+  assert.equal((await manifest.json()).display, 'standalone');
+  const sw = await fetch(base + '/pwa/sw.js');
+  assert.equal(sw.status, 200); assert.equal(sw.headers.get('cache-control'), 'no-cache');
+  const config = await (await fetch(base + '/pwa/config.js')).text();
+  assert.match(config, new RegExp("apiBase: \"" + ORIGIN.replace(/[.]/g, '\\.') + "\""));
+  for (const bad of ['/pwa/../server.cjs', '/pwa/%2e%2e/server.cjs', '/pwa/README.md', '/pwa/.env', '/pwa/js/../../lib/auth.cjs'])
+    assert.equal((await fetch(base + bad)).status, 404, bad);
+  assert.equal((await fetch(base + '/pwa/index.html', { method: 'POST', headers: { Origin: ORIGIN } })).status, 405);
+});

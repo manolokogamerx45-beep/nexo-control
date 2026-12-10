@@ -3,7 +3,7 @@
 importScripts('config.js', 'js/store.js', 'js/outbox-sync.js');
 // Cambia VERSION (y config.js → version) en cada publicación: así el navegador detecta el SW nuevo
 // y la caché de estáticos se renueva. La prueba automática comprueba que ambos coincidan.
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const STATIC_CACHE = 'nexo-static-' + VERSION;
 // Los datos no dependen de la versión del código: se conservan al actualizar y se borran al cerrar sesión.
 const DATA_CACHE = 'nexo-data';
@@ -64,7 +64,8 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return; // POST/PATCH nunca se guardan en caché.
   const url = new URL(request.url);
-  if (API && url.origin === API) {
+  // La API puede estar en otro origen (GitHub Pages → Vercel) o en el mismo (Vercel /pwa/): se distingue por la ruta.
+  if (API && url.origin === API && url.pathname.startsWith('/api/')) {
     if (url.pathname === '/api/pwa/v1/inventario') event.respondWith(networkFirst(request));
     else if (url.pathname.startsWith('/api/pwa/v1/articulo/')) {
       // «Actualizar existencias» pide ?fresh=1: va a la red y renueva la copia de la ficha.

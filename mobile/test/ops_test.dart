@@ -134,7 +134,8 @@ class FakeServer {
     }
     if (req.method == 'GET' && path.startsWith('/operations/metrics/')) {
       metricsCalls.add(path);
-      if (metricsOverride != null) return http.Response(jsonEncode(metricsOverride), 200);
+      if (metricsOverride != null)
+        return http.Response(jsonEncode(metricsOverride), 200);
       return http.Response(
         jsonEncode({
           'months': int.parse(path.split('/').last),
@@ -590,7 +591,12 @@ void main() {
       final tile = find.widgetWithText(ListTile, label);
       if (!wide) {
         // The drawer is a lazy list: bring the entry into view first.
-        final menu = find.descendant(of: find.byType(Drawer), matching: find.byType(Scrollable)).first;
+        final menu = find
+            .descendant(
+              of: find.byType(Drawer),
+              matching: find.byType(Scrollable),
+            )
+            .first;
         await tester.scrollUntilVisible(tile, 120, scrollable: menu);
       }
       await tester.tap(tile);
@@ -619,7 +625,13 @@ void main() {
         tester,
       ) async {
         final wide = width >= 900;
-        await open(tester, width, FakeServer(), text: 1.5, height: wide ? 2600 : 900);
+        await open(
+          tester,
+          width,
+          FakeServer(),
+          text: 1.5,
+          height: wide ? 2600 : 900,
+        );
         expect(find.text('Alertas de stock bajo'), findsOneWidget);
         expect(tester.takeException(), isNull);
         for (final label in labels) {
