@@ -134,8 +134,9 @@ class FakeServer {
     }
     if (req.method == 'GET' && path.startsWith('/operations/metrics/')) {
       metricsCalls.add(path);
-      if (metricsOverride != null)
+      if (metricsOverride != null) {
         return http.Response(jsonEncode(metricsOverride), 200);
+      }
       return http.Response(
         jsonEncode({
           'months': int.parse(path.split('/').last),
